@@ -50,6 +50,7 @@ const (
 	PlatformLaravelBoost   Platform = "laravel-boost"
 	PlatformGoogleAIEdge   Platform = "google-ai-edge"
 	PlatformAgentman       Platform = "agentman"
+	PlatformPi             Platform = "pi"
 	PlatformGeneric        Platform = "generic"
 	PlatformAll            Platform = "all"
 )
@@ -97,6 +98,7 @@ var knownPlatforms = []Platform{
 	PlatformLaravelBoost,
 	PlatformGoogleAIEdge,
 	PlatformAgentman,
+	PlatformPi,
 	PlatformGeneric,
 }
 
@@ -116,6 +118,7 @@ var platformAliases = map[string]Platform{
 	"snowflake-cortex":  PlatformSnowflake,
 	"mistral-vibe":      PlatformVibe,
 	"jetbrains":         PlatformJunie,
+	"pi-agent":          PlatformPi,
 }
 
 // NormalizePlatform resolves a string (including aliases) to a canonical Platform.
