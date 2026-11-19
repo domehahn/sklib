@@ -1,5 +1,11 @@
 # sklib
 
+[![CI](https://github.com/domehahn/sklib/actions/workflows/ci.yml/badge.svg)](https://github.com/domehahn/sklib/actions/workflows/ci.yml)
+[![Go Report Card](https://goreportcard.com/badge/github.com/domehahn/sklib)](https://goreportcard.com/report/github.com/domehahn/sklib)
+[![Go Reference](https://pkg.go.dev/badge/github.com/domehahn/sklib.svg)](https://pkg.go.dev/github.com/domehahn/sklib)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/domehahn/sklib)](https://github.com/domehahn/sklib/blob/main/go.mod)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/domehahn/sklib/blob/main/LICENSE)
+
 `sklib` is the shared Go library for AI Agent Skill tooling.
 
 It provides canonical data models, parsing helpers, validation primitives, and registry API DTOs used across the skill ecosystem tools:
