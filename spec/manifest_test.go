@@ -92,13 +92,72 @@ func TestIsKnownRegistryType(t *testing.T) {
 
 func TestValidateManifestBasic_KnownRegistryTypes(t *testing.T) {
 	for _, rt := range spec.KnownRegistryTypes {
+		var reg spec.RegistryConfig
+		if rt == "local" {
+			reg = spec.RegistryConfig{Type: rt, Path: "/opt/skills"}
+		} else {
+			reg = spec.RegistryConfig{Type: rt, URL: "https://registry.example.com"}
+		}
 		m := spec.AgentSkillsManifest{
-			Registries: map[string]spec.RegistryConfig{
-				"r": {Type: rt},
-			},
+			Registries: map[string]spec.RegistryConfig{"r": reg},
 		}
 		if err := spec.ValidateManifestBasic(m); err != nil {
 			t.Errorf("ValidateManifestBasic with type %q: unexpected error: %v", rt, err)
 		}
+	}
+}
+
+func TestValidateManifestBasic_InvalidVersion(t *testing.T) {
+	m := spec.AgentSkillsManifest{Version: 99}
+	if err := spec.ValidateManifestBasic(m); err == nil {
+		t.Error("expected error for invalid manifest version")
+	}
+}
+
+func TestValidateManifestBasic_DefaultRegistryMissing(t *testing.T) {
+	m := spec.AgentSkillsManifest{
+		Version:         1,
+		DefaultRegistry: "does-not-exist",
+		Registries: map[string]spec.RegistryConfig{
+			"other": {Type: "skillforge", URL: "https://registry.example.com"},
+		},
+	}
+	if err := spec.ValidateManifestBasic(m); err == nil {
+		t.Error("expected error when default_registry is not in registries")
+	}
+}
+
+func TestValidateManifestBasic_DefaultRegistryValid(t *testing.T) {
+	m := spec.AgentSkillsManifest{
+		Version:         1,
+		DefaultRegistry: "main",
+		Registries: map[string]spec.RegistryConfig{
+			"main": {Type: "skillforge", URL: "https://registry.example.com"},
+		},
+	}
+	if err := spec.ValidateManifestBasic(m); err != nil {
+		t.Errorf("unexpected error: %v", err)
+	}
+}
+
+func TestValidateManifestBasic_LocalRequiresPath(t *testing.T) {
+	m := spec.AgentSkillsManifest{
+		Registries: map[string]spec.RegistryConfig{
+			"local-reg": {Type: "local"},
+		},
+	}
+	if err := spec.ValidateManifestBasic(m); err == nil {
+		t.Error("expected error for local registry without path")
+	}
+}
+
+func TestValidateManifestBasic_LocalWithPath(t *testing.T) {
+	m := spec.AgentSkillsManifest{
+		Registries: map[string]spec.RegistryConfig{
+			"local-reg": {Type: "local", Path: "/opt/skills"},
+		},
+	}
+	if err := spec.ValidateManifestBasic(m); err != nil {
+		t.Errorf("unexpected error for local registry with path: %v", err)
 	}
 }

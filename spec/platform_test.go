@@ -134,3 +134,31 @@ func TestPlatformStrings(t *testing.T) {
 		t.Errorf("unexpected PlatformStrings result: %v", got)
 	}
 }
+
+func TestSupportsPlatform(t *testing.T) {
+	// Empty compatible list → never matches.
+	if spec.SupportsPlatform(nil, spec.PlatformCodex) {
+		t.Error("SupportsPlatform with nil list should return false")
+	}
+	if spec.SupportsPlatform([]spec.Platform{}, spec.PlatformCodex) {
+		t.Error("SupportsPlatform with empty list should return false")
+	}
+
+	// Exact match.
+	if !spec.SupportsPlatform([]spec.Platform{spec.PlatformCodex, spec.PlatformCursor}, spec.PlatformCodex) {
+		t.Error("expected true for exact platform match")
+	}
+
+	// PlatformAll expands to any target.
+	if !spec.SupportsPlatform([]spec.Platform{spec.PlatformAll}, spec.PlatformCodex) {
+		t.Error("expected true when PlatformAll is in compatible list")
+	}
+	if !spec.SupportsPlatform([]spec.Platform{spec.PlatformAll}, spec.PlatformCursor) {
+		t.Error("expected true when PlatformAll is in compatible list for cursor")
+	}
+
+	// No match.
+	if spec.SupportsPlatform([]spec.Platform{spec.PlatformCursor}, spec.PlatformCodex) {
+		t.Error("expected false when target not in compatible list")
+	}
+}

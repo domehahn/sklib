@@ -35,6 +35,20 @@ type LockedSkill struct {
 	Metadata       map[string]string `json:"metadata,omitempty" yaml:"metadata,omitempty"`
 }
 
+// KnownPackageTypes lists all supported package type identifiers.
+var KnownPackageTypes = []string{"zip", "tgz"}
+
+// IsKnownPackageType returns true if t is a recognized package type.
+func IsKnownPackageType(t string) bool {
+	lower := strings.ToLower(t)
+	for _, k := range KnownPackageTypes {
+		if k == lower {
+			return true
+		}
+	}
+	return false
+}
+
 // ValidateSHA256 returns an error if value is not a valid lowercase hex SHA-256 digest (64 chars).
 func ValidateSHA256(value string) error {
 	if value == "" {

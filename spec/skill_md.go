@@ -54,6 +54,9 @@ func ValidateSkillMDFrontmatter(fm SkillMDFrontmatter) []string {
 	if fm.Name == "" {
 		errs = append(errs, "missing required field: name")
 	}
+	if fm.Description == "" {
+		errs = append(errs, "missing required field: description")
+	}
 	if fm.Version == "" {
 		errs = append(errs, "missing required field: version")
 	} else if strings.HasPrefix(fm.Version, "v") {
@@ -95,6 +98,9 @@ func ValidateSkillMDFrontmatter(fm SkillMDFrontmatter) []string {
 		errs = append(errs, "missing required field: changelog (must have at least one entry)")
 	} else if fm.Version != "" && fm.Changelog[0].Version != fm.Version {
 		errs = append(errs, "version mismatch: frontmatter version "+fm.Version+" does not match newest changelog entry "+fm.Changelog[0].Version)
+	}
+	if skillMDDateRE.MatchString(fm.Since) && skillMDDateRE.MatchString(fm.LastModified) && fm.Since > fm.LastModified {
+		errs = append(errs, "since must not be later than last_modified")
 	}
 	if len(fm.Changelog) > 0 {
 		for i, entry := range fm.Changelog {

@@ -123,3 +123,21 @@ func TestValidateLockBasic_RejectEmptyName(t *testing.T) {
 		t.Error("expected error for empty name")
 	}
 }
+
+func TestValidateLockBasic_RejectEmptyVersion(t *testing.T) {
+	lock := spec.AgentSkillsLock{
+		Skills: []spec.LockedSkill{
+			{Name: "my-skill", Version: "", Source: "skillforge://x", SHA256: validSHA256},
+		},
+	}
+	if err := spec.ValidateLockBasic(lock); err == nil {
+		t.Error("expected error for empty version")
+	}
+}
+
+func TestValidateLockBasic_Empty(t *testing.T) {
+	// A lock with no skills is valid.
+	if err := spec.ValidateLockBasic(spec.AgentSkillsLock{}); err != nil {
+		t.Errorf("empty lock should be valid, got: %v", err)
+	}
+}

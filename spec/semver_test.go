@@ -86,3 +86,42 @@ func TestCompareVersions(t *testing.T) {
 		}
 	}
 }
+
+func TestCompareVersionsSafe(t *testing.T) {
+	cases := []struct {
+		a, b string
+		want int
+	}{
+		{"1.0.0", "1.0.0", 0},
+		{"1.0.0", "2.0.0", -1},
+		{"2.0.0", "1.0.0", 1},
+		{"1.2.3", "1.2.4", -1},
+		{"1.0.0-alpha", "1.0.0-alpha", 0},
+	}
+	for _, tc := range cases {
+		got, err := spec.CompareVersionsSafe(tc.a, tc.b)
+		if err != nil {
+			t.Errorf("CompareVersionsSafe(%q, %q) unexpected error: %v", tc.a, tc.b, err)
+			continue
+		}
+		if got != tc.want {
+			t.Errorf("CompareVersionsSafe(%q, %q) = %d, want %d", tc.a, tc.b, got, tc.want)
+		}
+	}
+
+	if _, err := spec.CompareVersionsSafe("not-semver", "1.0.0"); err == nil {
+		t.Error("expected error for invalid semver in CompareVersionsSafe")
+	}
+	if _, err := spec.CompareVersionsSafe("1.0.0", "also-bad"); err == nil {
+		t.Error("expected error for invalid second arg in CompareVersionsSafe")
+	}
+}
+
+func TestCompareVersions_Panic(t *testing.T) {
+	defer func() {
+		if r := recover(); r == nil {
+			t.Error("expected CompareVersions to panic for invalid semver input")
+		}
+	}()
+	spec.CompareVersions("not-a-semver", "1.0.0")
+}

@@ -85,14 +85,33 @@ func IsKnownRegistryType(t string) bool {
 }
 
 // ValidateManifestBasic performs structural validation of an AgentSkillsManifest.
-// It checks for duplicate skills, valid registry types, and required skill names.
+// It checks manifest version, registry configs, default_registry referential integrity,
+// duplicate skills, and required skill names.
 func ValidateManifestBasic(m AgentSkillsManifest) error {
+	// version must be 0 (unset/will be normalized) or 1
+	if m.Version != 0 && m.Version != 1 {
+		return fmt.Errorf("manifest version must be 1, got %d", m.Version)
+	}
+
+	// default_registry must reference a defined registry
+	if m.DefaultRegistry != "" {
+		if _, ok := m.Registries[m.DefaultRegistry]; !ok {
+			return fmt.Errorf("default_registry %q is not defined in registries", m.DefaultRegistry)
+		}
+	}
+
 	for alias, reg := range m.Registries {
 		if reg.Type == "" {
 			return fmt.Errorf("registry %q: type must not be empty", alias)
 		}
 		if !IsKnownRegistryType(reg.Type) {
 			return fmt.Errorf("registry %q: unknown type %q", alias, reg.Type)
+		}
+		// local type requires path; remote types require url
+		if strings.EqualFold(reg.Type, "local") {
+			if reg.Path == "" {
+				return fmt.Errorf("registry %q: local type requires path to be set", alias)
+			}
 		}
 	}
 

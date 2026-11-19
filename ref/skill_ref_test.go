@@ -138,3 +138,65 @@ func TestVersionString(t *testing.T) {
 		t.Errorf("unexpected VersionString: %q", got)
 	}
 }
+
+func TestParseSkillVersionRef_EmptyString(t *testing.T) {
+	if _, err := ref.ParseSkillVersionRef(""); err == nil {
+		t.Fatal("expected error for empty string")
+	}
+}
+
+func TestParseSkillVersionRef_NoVersion(t *testing.T) {
+	if _, err := ref.ParseSkillVersionRef("my-skill"); err == nil {
+		t.Fatal("expected error when version is missing")
+	}
+}
+
+func TestParseSkillVersionRef_PreRelease(t *testing.T) {
+	if _, err := ref.ParseSkillVersionRef("my-skill@1.0.0-alpha"); err == nil {
+		t.Fatal("expected error for pre-release version")
+	}
+}
+
+func TestParseSkillVersionRef_WithNamespace(t *testing.T) {
+	r, err := ref.ParseSkillVersionRef("my-org/my-skill@2.3.4")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if r.Namespace != "my-org" || r.Name != "my-skill" || r.Version != "2.3.4" {
+		t.Errorf("unexpected ref: %+v", r)
+	}
+}
+
+func TestVersionString_EmptyNamespace(t *testing.T) {
+	r := spec.SkillVersionRef{Name: "my-skill", Version: "1.0.0"}
+	got := ref.VersionString(r)
+	if got != "default/my-skill@1.0.0" {
+		t.Errorf("VersionString with empty namespace = %q, want default/my-skill@1.0.0", got)
+	}
+}
+
+func TestVersionString_WithNamespace(t *testing.T) {
+	r := spec.SkillVersionRef{Namespace: "my-org", Name: "my-skill", Version: "3.0.0"}
+	got := ref.VersionString(r)
+	if got != "my-org/my-skill@3.0.0" {
+		t.Errorf("VersionString = %q, want my-org/my-skill@3.0.0", got)
+	}
+}
+
+func TestSplitRef_TrailingAt(t *testing.T) {
+	if _, err := ref.ParseSkillRef("my-skill@"); err == nil {
+		t.Fatal("expected error for trailing @")
+	}
+}
+
+func TestSplitRef_EmptyNamespace(t *testing.T) {
+	if _, err := ref.ParseSkillRef("/my-skill"); err == nil {
+		t.Fatal("expected error for empty namespace before /")
+	}
+}
+
+func TestSplitRef_EmptyNameAfterSlash(t *testing.T) {
+	if _, err := ref.ParseSkillRef("my-org/"); err == nil {
+		t.Fatal("expected error for empty name after /")
+	}
+}
