@@ -44,18 +44,22 @@ func ValidateManifest(m spec.AgentSkillsManifest, opts Options) Result {
 func ValidateLock(lock spec.AgentSkillsLock, opts Options) Result {
 	var r Result
 
-	// schema const: 1
+	// schema enum: [1, 2]; version 2 requires tree_digest in every entry (skillspec docs/lockfile.md)
 	switch lock.Version {
-	case 1:
+	case spec.LockVersion1, spec.LockVersion2:
 		// valid
 	case 0:
-		r.AddWarning("version", "version is unset; expected 1")
+		r.AddWarning("version", "version is unset; expected 1 or 2")
 	default:
 		r.AddErrorCode("version", "invalid_lock_version",
-			fmt.Sprintf("lock version must be 1, got %d", lock.Version))
+			fmt.Sprintf("lock version must be 1 or 2, got %d", lock.Version))
 	}
 
 	for i, s := range lock.Skills {
+		if lock.Version >= spec.LockVersion2 && s.TreeDigest == "" {
+			r.AddErrorCode(fmt.Sprintf("skills[%d].tree_digest", i), "missing_tree_digest",
+				"tree_digest is required in every entry of a version 2 lockfile")
+		}
 		sub := ValidateLockEntry(s, opts)
 		for _, f := range sub.Findings {
 			f.Field = fmt.Sprintf("skills[%d].%s", i, f.Field)
