@@ -1,7 +1,9 @@
 package specio_test
 
 import (
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/domehahn/sklib/spec"
@@ -159,5 +161,48 @@ func TestWritePackageManifest_BadDir(t *testing.T) {
 	m := spec.PackageManifest{Name: "x", Version: "1.0.0"}
 	if err := specio.WritePackageManifest("/nonexistent/dir/manifest.json", m); err == nil {
 		t.Fatal("expected error when parent directory does not exist")
+	}
+}
+
+func TestReadWriteAgentSkillsLock_TreeDigestRoundTrip(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "agent-skills.lock.yaml")
+	const td = "sha256:0dc5d8a2fb332ca98a49a9d5ec09d1bf0c87a6e85a9c9ebac74e35ffdb6f45c8"
+	in := spec.AgentSkillsLock{Version: spec.LockVersion2, Skills: []spec.LockedSkill{{
+		Name: "my-skill", Version: "1.0.0", Source: "reg",
+		SHA256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", TreeDigest: td,
+	}}}
+	if err := specio.WriteAgentSkillsLock(path, in); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "tree_digest: "+td) {
+		t.Errorf("tree_digest not serialised as the skillspec field name:\n%s", raw)
+	}
+	out, err := specio.ReadAgentSkillsLock(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.Version != 2 || len(out.Skills) != 1 || out.Skills[0].TreeDigest != td {
+		t.Fatalf("round trip lost tree_digest: %+v", out)
+	}
+	if err := spec.ValidateLockBasic(*out); err != nil {
+		t.Fatalf("round-tripped lock invalid: %v", err)
+	}
+}
+
+func TestWriteAgentSkillsLock_OmitsEmptyTreeDigest(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "agent-skills.lock.yaml")
+	in := spec.AgentSkillsLock{Version: spec.LockVersion1, Skills: []spec.LockedSkill{{
+		Name: "my-skill", Version: "1.0.0", Source: "reg", SHA256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+	}}}
+	if err := specio.WriteAgentSkillsLock(path, in); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := os.ReadFile(path)
+	if strings.Contains(string(raw), "tree_digest") {
+		t.Errorf("a version 1 entry without a tree digest must not write the field:\n%s", raw)
 	}
 }

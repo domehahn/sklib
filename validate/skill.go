@@ -173,6 +173,11 @@ func ValidateLockEntry(s spec.LockedSkill, opts Options) Result {
 	if err := spec.ValidateSHA256(s.SHA256); err != nil {
 		r.AddError("sha256", err.Error())
 	}
+	if s.TreeDigest != "" {
+		if err := spec.ValidateTreeDigest(s.TreeDigest); err != nil {
+			r.AddErrorCode("tree_digest", "invalid_tree_digest", err.Error())
+		}
+	}
 
 	if s.RegistryType != "" && !spec.IsKnownRegistryType(s.RegistryType) {
 		r.AddErrorCode("registry_type", "unknown_registry_type",

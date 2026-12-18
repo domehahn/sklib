@@ -1,6 +1,7 @@
 package validate_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/domehahn/sklib/spec"
@@ -1830,5 +1831,71 @@ func TestValidateRegistryConfig_EmptyTypeErrors(t *testing.T) {
 	}
 	if !found {
 		t.Errorf("expected type finding, got: %+v", r.Findings)
+	}
+}
+
+// ─── tree_digest (skillspec docs/lockfile.md) ────────────────────────────────
+
+const validTreeDigest = "sha256:0dc5d8a2fb332ca98a49a9d5ec09d1bf0c87a6e85a9c9ebac74e35ffdb6f45c8"
+
+func hasFinding(r validate.Result, field, code string) bool {
+	for _, f := range r.Findings {
+		if f.Field == field && f.Code == code && f.Severity == "error" {
+			return true
+		}
+	}
+	return false
+}
+
+func TestValidateLock_V1WithAndWithoutTreeDigest(t *testing.T) {
+	lock := validAgentSkillsLock()
+	if r := validate.ValidateLock(lock, validate.Options{}); !r.Valid {
+		t.Fatalf("v1 without tree_digest: %+v", r.Findings)
+	}
+	lock.Skills[0].TreeDigest = validTreeDigest
+	if r := validate.ValidateLock(lock, validate.Options{}); !r.Valid {
+		t.Fatalf("v1 with tree_digest: %+v", r.Findings)
+	}
+}
+
+func TestValidateLock_V2RequiresTreeDigest(t *testing.T) {
+	lock := validAgentSkillsLock()
+	lock.Version = 2
+	r := validate.ValidateLock(lock, validate.Options{})
+	if r.Valid || !hasFinding(r, "skills[0].tree_digest", "missing_tree_digest") {
+		t.Fatalf("expected missing_tree_digest, got: %+v", r.Findings)
+	}
+	lock.Skills[0].TreeDigest = validTreeDigest
+	if r := validate.ValidateLock(lock, validate.Options{}); !r.Valid {
+		t.Fatalf("v2 with tree_digest: %+v", r.Findings)
+	}
+}
+
+func TestValidateLock_InvalidTreeDigest(t *testing.T) {
+	for _, bad := range []string{
+		strings.TrimPrefix(validTreeDigest, "sha256:"),
+		strings.ToUpper(validTreeDigest),
+		validTreeDigest[:70],
+		"sha512:" + strings.TrimPrefix(validTreeDigest, "sha256:"),
+	} {
+		for _, v := range []int{1, 2} {
+			lock := validAgentSkillsLock()
+			lock.Version = v
+			lock.Skills[0].TreeDigest = bad
+			r := validate.ValidateLock(lock, validate.Options{})
+			if r.Valid || !hasFinding(r, "skills[0].tree_digest", "invalid_tree_digest") {
+				t.Errorf("version %d tree_digest %q: expected invalid_tree_digest, got %+v", v, bad, r.Findings)
+			}
+		}
+	}
+}
+
+func TestValidateLock_Version3Invalid(t *testing.T) {
+	lock := validAgentSkillsLock()
+	lock.Version = 3
+	lock.Skills[0].TreeDigest = validTreeDigest
+	r := validate.ValidateLock(lock, validate.Options{})
+	if r.Valid || !hasFinding(r, "version", "invalid_lock_version") {
+		t.Fatalf("expected invalid_lock_version, got %+v", r.Findings)
 	}
 }
