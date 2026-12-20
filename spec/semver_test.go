@@ -125,3 +125,53 @@ func TestCompareVersions_Panic(t *testing.T) {
 	}()
 	spec.CompareVersions("not-a-semver", "1.0.0")
 }
+
+// SemVer 2.0.0 section 11 example, in ascending precedence, plus build metadata (ignored) and numeric identifiers longer than an int.
+func TestCompareVersionsSafePrecedence(t *testing.T) {
+	ordered := []string{"1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-alpha.beta", "1.0.0-beta", "1.0.0-beta.2", "1.0.0-beta.11",
+		"1.0.0-rc.1", "1.0.0", "1.0.1-0", "1.0.1-99999999999999999999", "1.0.1-a", "1.0.1", "2.0.0"}
+	for i := range ordered {
+		for j := range ordered {
+			got, err := spec.CompareVersionsSafe(ordered[i], ordered[j])
+			if err != nil {
+				t.Fatalf("CompareVersionsSafe(%q, %q): %v", ordered[i], ordered[j], err)
+			}
+			want := 0
+			if i < j {
+				want = -1
+			} else if i > j {
+				want = 1
+			}
+			if got != want {
+				t.Errorf("CompareVersionsSafe(%q, %q) = %d, want %d", ordered[i], ordered[j], got, want)
+			}
+		}
+	}
+	if c, _ := spec.CompareVersionsSafe("1.0.0+a", "1.0.0+b"); c != 0 {
+		t.Errorf("build metadata must not affect precedence, got %d", c)
+	}
+	// Regression: a pre-release used to compare equal to its release, so "latest" could resolve to it.
+	if c, _ := spec.CompareVersionsSafe("1.0.0-rc.1", "1.0.0"); c != -1 {
+		t.Errorf("1.0.0-rc.1 must rank below 1.0.0, got %d", c)
+	}
+}
+
+func TestMalformedPreReleaseAndBuildAreNotSemVer(t *testing.T) {
+	for _, v := range []string{"1.0.0-", "1.0.0+", "1.0.0-rc..1", "1.0.0-01", "1.0.0-rc.01", "1.0.0-rc_1", "1.0.0+b..1", "1.0.0+b_1",
+		"1.0.0-ü", "1.+2.3", "1.2.+3"} {
+		if spec.IsSemVer(v) {
+			t.Errorf("IsSemVer(%q) = true, want false", v)
+		}
+		if spec.IsPreRelease(v) {
+			t.Errorf("IsPreRelease(%q) = true, want false", v)
+		}
+	}
+	for _, v := range []string{"1.0.0-0", "1.0.0-x-y-z.--", "1.0.0-0a", "1.0.0+001", "1.0.0-rc.1+build.01"} {
+		if !spec.IsSemVer(v) {
+			t.Errorf("IsSemVer(%q) = false, want true", v)
+		}
+	}
+	if !spec.IsPreRelease("1.0.0-rc.1") || spec.IsPreRelease("1.0.0") || spec.IsPreRelease("1.0.0+b") {
+		t.Error("IsPreRelease must be true only for a valid version with a pre-release part")
+	}
+}

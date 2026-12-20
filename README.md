@@ -188,8 +188,13 @@ spec.IsSemVer("1.2.3-alpha")        // true
 spec.IsStableSemVer("1.2.3")        // true
 spec.IsStableSemVer("1.2.3-alpha")  // false
 v, err := spec.NormalizeVersion("v1.2.3") // "1.2.3", nil
+spec.IsPreRelease("1.2.3-rc.1")    // true
+spec.CompareVersionsSafe("1.0.0-rc.1", "1.0.0") // -1, nil: SemVer 2.0.0 precedence incl. pre-release
 spec.CompareVersions("1.2.3", "1.3.0")   // -1
 ```
+
+Parsing follows SemVer 2.0.0 for pre-release and build identifiers (non-empty, `[0-9A-Za-z-]`, no leading zero in numeric pre-release
+identifiers); a leading `v` is still accepted for compatibility. Precedence follows section 11; build metadata is ignored.
 
 ---
 
