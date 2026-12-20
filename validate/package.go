@@ -70,8 +70,12 @@ func ValidatePackageManifest(m spec.PackageManifest, opts Options) Result {
 		r.AddErrorCode("package_type", "unknown_package_type", "unknown package_type: "+m.PackageType)
 	}
 
-	if err := spec.ValidateSHA256(m.SHA256); err != nil {
-		r.AddError("sha256", err.Error())
+	// sha256 is optional (skillspec package-manifest.schema.json): manifest.json is inside the archive and cannot carry the digest of that
+	// archive; the package digest lives in the registry and the lockfile. When present it must still be well-formed.
+	if m.SHA256 != "" {
+		if err := spec.ValidateSHA256(m.SHA256); err != nil {
+			r.AddError("sha256", err.Error())
+		}
 	}
 
 	// files: required, minItems 1, items minLength 1, uniqueItems

@@ -1298,12 +1298,18 @@ func TestValidatePackageManifest_DuplicateCompatibleWith(t *testing.T) {
 
 // ─── ValidatePackageManifest: sha256 required ────────────────────────────────
 
-func TestValidatePackageManifest_SHA256Required(t *testing.T) {
+// skillspec package-manifest.schema.json: sha256 is optional, because manifest.json is inside the archive whose digest it would have to
+// carry (the schema used to require it, which no packager can satisfy; skpm never wrote it). A malformed value is still an error.
+func TestValidatePackageManifest_SHA256OptionalButWellFormed(t *testing.T) {
 	m := validPackageManifest()
 	m.SHA256 = ""
+	if r := validate.ValidatePackageManifest(m, validate.Options{}); !r.Valid {
+		t.Fatalf("a manifest without sha256 (what skpm writes) must be valid, got: %+v", r.Findings)
+	}
+	m.SHA256 = "sha256:" + strings.Repeat("a", 64)
 	r := validate.ValidatePackageManifest(m, validate.Options{})
 	if r.Valid {
-		t.Fatal("expected invalid when sha256 is empty")
+		t.Fatal("expected invalid for a malformed sha256")
 	}
 	var found bool
 	for _, f := range r.Findings {
@@ -1313,6 +1319,18 @@ func TestValidatePackageManifest_SHA256Required(t *testing.T) {
 	}
 	if !found {
 		t.Errorf("expected sha256 finding, got: %+v", r.Findings)
+	}
+}
+
+func TestValidatePackageManifest_PreReleaseIsValidSemVer(t *testing.T) {
+	m := validPackageManifest()
+	m.Version = "1.1.0-rc.1"
+	if r := validate.ValidatePackageManifest(m, validate.Options{Strict: true}); !r.Valid {
+		t.Fatalf("a pre-release package version must be valid, got: %+v", r.Findings)
+	}
+	m.Version = "1.1.0-rc.01"
+	if r := validate.ValidatePackageManifest(m, validate.Options{Strict: true}); r.Valid {
+		t.Fatal("a malformed pre-release must be invalid")
 	}
 }
 
