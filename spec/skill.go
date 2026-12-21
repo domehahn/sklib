@@ -6,8 +6,8 @@ import (
 )
 
 var (
-	skillNameRe  = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
-	namespaceRe  = regexp.MustCompile(`^[a-z0-9]+(?:[._\-][a-z0-9]+)*$`)
+	skillNameRe = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
+	namespaceRe = regexp.MustCompile(`^[a-z0-9]+(?:[._\-][a-z0-9]+)*$`)
 )
 
 const (
