@@ -102,20 +102,20 @@ var knownPlatforms = []Platform{
 
 // platformAliases maps non-canonical strings to their canonical Platform value.
 var platformAliases = map[string]Platform{
-	"gitlab":            PlatformGitLabDuo,
-	"duo":               PlatformGitLabDuo,
-	"github":            PlatformGitHubCopilot,
-	"copilot":           PlatformGitHubCopilot,
-	"claude":            PlatformClaudeCode,
-	"open-code":         PlatformOpenCode,
-	"open-hands":        PlatformOpenHands,
-	"gemini":            PlatformGeminiCLI,
-	"roo":               PlatformRooCode,
-	"laravel":           PlatformLaravelBoost,
-	"databricks-genie":  PlatformDatabricks,
-	"snowflake-cortex":  PlatformSnowflake,
-	"mistral-vibe":      PlatformVibe,
-	"jetbrains":         PlatformJunie,
+	"gitlab":           PlatformGitLabDuo,
+	"duo":              PlatformGitLabDuo,
+	"github":           PlatformGitHubCopilot,
+	"copilot":          PlatformGitHubCopilot,
+	"claude":           PlatformClaudeCode,
+	"open-code":        PlatformOpenCode,
+	"open-hands":       PlatformOpenHands,
+	"gemini":           PlatformGeminiCLI,
+	"roo":              PlatformRooCode,
+	"laravel":          PlatformLaravelBoost,
+	"databricks-genie": PlatformDatabricks,
+	"snowflake-cortex": PlatformSnowflake,
+	"mistral-vibe":     PlatformVibe,
+	"jetbrains":        PlatformJunie,
 }
 
 // NormalizePlatform resolves a string (including aliases) to a canonical Platform.

@@ -8,24 +8,24 @@ import (
 
 // AgentSkillsLock is the Go model for agent-skills.lock.yaml.
 type AgentSkillsLock struct {
-	Version     int               `json:"version" yaml:"version"`
-	GeneratedBy string            `json:"generated_by,omitempty" yaml:"generated_by,omitempty"`
-	ResolvedAt  string            `json:"resolved_at,omitempty" yaml:"resolved_at,omitempty"`
-	Skills      []LockedSkill     `json:"skills" yaml:"skills"`
+	Version     int           `json:"version" yaml:"version"`
+	GeneratedBy string        `json:"generated_by,omitempty" yaml:"generated_by,omitempty"`
+	ResolvedAt  string        `json:"resolved_at,omitempty" yaml:"resolved_at,omitempty"`
+	Skills      []LockedSkill `json:"skills" yaml:"skills"`
 }
 
 // LockedSkill is a fully resolved skill entry in the lockfile.
 type LockedSkill struct {
-	Namespace      string            `json:"namespace,omitempty" yaml:"namespace,omitempty"`
-	Name           string            `json:"name" yaml:"name"`
-	Version        string            `json:"version" yaml:"version"`
-	Constraint     string            `json:"constraint,omitempty" yaml:"constraint,omitempty"`
-	Source         string            `json:"source" yaml:"source"`
-	RegistryType   string            `json:"registry_type,omitempty" yaml:"registry_type,omitempty"`
-	RegistryURL    string            `json:"registry_url,omitempty" yaml:"registry_url,omitempty"`
-	Artifact       string            `json:"artifact,omitempty" yaml:"artifact,omitempty"`
-	DownloadURL    string            `json:"download_url,omitempty" yaml:"download_url,omitempty"`
-	SHA256         string            `json:"sha256" yaml:"sha256"`
+	Namespace    string `json:"namespace,omitempty" yaml:"namespace,omitempty"`
+	Name         string `json:"name" yaml:"name"`
+	Version      string `json:"version" yaml:"version"`
+	Constraint   string `json:"constraint,omitempty" yaml:"constraint,omitempty"`
+	Source       string `json:"source" yaml:"source"`
+	RegistryType string `json:"registry_type,omitempty" yaml:"registry_type,omitempty"`
+	RegistryURL  string `json:"registry_url,omitempty" yaml:"registry_url,omitempty"`
+	Artifact     string `json:"artifact,omitempty" yaml:"artifact,omitempty"`
+	DownloadURL  string `json:"download_url,omitempty" yaml:"download_url,omitempty"`
+	SHA256       string `json:"sha256" yaml:"sha256"`
 	// TreeDigest is the tree digest of the UNPACKED package (skillspec docs/tree-digest.md): "sha256:" + 64 lowercase hex. It is what skil
 	// signs as subject.tree_digest and skgate admits as artifact_digest, and what skpm, skrun and skwatch recompute over the installed
 	// directory. Optional in a version 1 lockfile, required in every entry of a version 2 lockfile (skillspec docs/lockfile.md).
